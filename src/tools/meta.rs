@@ -779,9 +779,8 @@ pub fn builds(
     let (rows, source) = api::builds(&query)?;
     // The window and the threshold the field docs give, sent rather than left to the API's defaults.
     let window = Filters {
-        min_badge: None,
-        max_badge: None,
         days: Some(30),
+        ..Filters::default()
     };
     let (stats, stats_source) = optional_part(
         "build win rates",
@@ -1148,7 +1147,7 @@ fn lane_matchups_from(
                 .enumerate()
                 // The API applies min_matches to the matchup; late snapshots rest on the matchups
                 // that lasted, so each point needs as many.
-                .filter(|(_, ((_, matches), _))| **matches >= i64::from(min_matches.max(1)))
+                .filter(|(_, ((_, matches), _))| **matches >= i64::from(min_matches))
                 .map(|(i, ((&t, &matches), (&lead, &spread)))| LanePoint {
                     at: mmss(u64::try_from(t).unwrap_or_default()),
                     matches,

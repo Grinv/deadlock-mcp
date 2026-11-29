@@ -139,8 +139,8 @@ pub struct DestroyedObjective {
 
 #[derive(Serialize, JsonSchema)]
 pub struct MidbossKill {
-    /// The team that killed the Midboss.
-    pub killed_by: &'static str,
+    /// The team that killed the Midboss; `None` when the match doesn't say.
+    pub killed_by: Option<&'static str>,
     /// The team that claimed the Rejuvenator it dropped; not `killed_by` when the other team stole
     /// it, `None` when the match doesn't say.
     pub claimed_by: Option<&'static str>,
@@ -231,7 +231,7 @@ fn summary_from(
         .into_iter()
         .filter_map(|m| {
             Some(MidbossKill {
-                killed_by: team_name(m.team_killed()),
+                killed_by: m.team_killed.map(|_| team_name(m.team_killed())),
                 claimed_by: m.team_claimed.map(|_| team_name(m.team_claimed())),
                 at: happened_at(m.destroyed_time_s())?,
             })
@@ -1031,6 +1031,9 @@ mod tests {
         }];
         let s = summary_from(&cat(), MATCH, &info, &HashMap::new(), Vec::new());
         assert_eq!(s.midboss[0].claimed_by, None);
+        info.mid_boss[0].team_killed = None;
+        let s = summary_from(&cat(), MATCH, &info, &HashMap::new(), Vec::new());
+        assert_eq!(s.midboss[0].killed_by, None);
     }
 
     #[test]

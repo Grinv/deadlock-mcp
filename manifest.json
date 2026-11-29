@@ -69,7 +69,7 @@
       "name": "ability_order"
     },
     {
-      "description": "Popular in-game builds of a hero, or one build by its id: name, author, the build id to\nimport in game, favorites, items, and matches and win rate with the build selected.",
+      "description": "Popular in-game builds of a hero, or one build by its id: name, author, the build id to import\nin game, favorites, items, and matches and win rate with the build selected. `matches` and\n`win_rate` are null when fewer than 20 matches of the last 30 days had the build selected; they\ncome from replay analysis, which covers part of the matches.",
       "name": "builds"
     },
     {
@@ -77,11 +77,11 @@
       "name": "game_lookup"
     },
     {
-      "description": "The enemy heroes a hero wins most and least against.",
+      "description": "The enemy heroes a hero wins most and least against. `win_rate` is the asked-about hero's;\n`hardest_place` 1 is the enemy it loses to most.",
       "name": "hero_counters"
     },
     {
-      "description": "Which shop items win on a hero, optionally against given enemy heroes. The win rates are\nraw and favour items bought by players already ahead; `item_timings` adjusts for that.",
+      "description": "Which shop items win on a hero, optionally against given enemy heroes. The win rates are raw and\nfavour items bought by players already ahead; `item_timings` adjusts for that. Items bought late\nalso win more often, since long matches were often already won: compare items of one tier.",
       "name": "hero_items"
     },
     {
@@ -89,7 +89,7 @@
       "name": "hero_stats"
     },
     {
-      "description": "The teammates a hero wins most and least with.",
+      "description": "The teammates a hero wins most and least with. `win_rate` is the asked-about hero's;\n`best_place` 1 is the teammate it wins most with.",
       "name": "hero_synergies"
     },
     {
@@ -97,11 +97,11 @@
       "name": "ingest_status"
     },
     {
-      "description": "Which shop items win on a hero in each phase of a match (0-9, 9-20, 20-30, 30+ minutes),\nby win rate adjusted for the buyer's net worth at purchase, next to the raw one.",
+      "description": "Which shop items win on a hero in each phase of a match (0-9, 9-20, 20-30, 30+ minutes), by win\nrate adjusted for the buyer's net worth at purchase, next to the raw one. Read\n`adjusted_win_rate` against the phase's own `win_rate`; late phases hold only the matches that\nlasted.",
       "name": "item_timings"
     },
     {
-      "description": "A lane duo against an enemy duo (or any duo): soul lead with its spread and damage lead at\neach stats snapshot, and the win rate. Upstream marks the data as subject to change.",
+      "description": "A lane duo against an enemy duo (or any duo): soul lead with its spread and damage lead at each\nstats snapshot, and the win rate. Upstream marks the data as subject to change.\n`soul_lead_spread` is the spread between single lanes (about two thirds lie within it), not the\nerror of the mean; `win_rate` is for the whole match. Snapshots fewer than `min_matches` lanes\nlasted to are left out.",
       "name": "lane_matchups"
     },
     {
@@ -109,23 +109,23 @@
       "name": "leaderboard"
     },
     {
-      "description": "Who damaged a player and whom they damaged, with what, and who finished them: per hero and for\nthe non-heroes together, damage both ways by ability, weapon and item, killing damage and\nseconds of crowd control received.",
+      "description": "Who damaged a player and whom they damaged, with what, and who finished them: per hero and for\nthe non-heroes together, damage both ways by ability, weapon and item, killing damage and\nseconds of crowd control received. `killing_damage` is their damage in the ~40 s before each\ntime the player's health reached 0, Rejuvenator revives included. `damage_received` counts\nheroes only; `non_heroes` holds troopers, objectives, the Midboss and summons in one.",
       "name": "match_damage"
     },
     {
-      "description": "How close a player stood to each other player: seconds within 10 to 60 m of each hero while both\nwere alive, over a window of the match.",
+      "description": "How close a player stood to each other player: seconds within 10 to 60 m of each hero while both\nwere alive, over a window of the match. The counts are cumulative (`within_20m_s` includes\n`within_10m_s`) and out of `both_alive_s`; times can be a few seconds off.",
       "name": "match_distance"
     },
     {
-      "description": "The three lanes of a match: who laned against whom and the soul lead every 3 minutes up to 15:00.",
+      "description": "The three lanes of a match: who laned against whom and the soul lead every 3 minutes up to\n15:00. `soul_lead` is the first team's duo minus the second's: positive means the first team in\n`teams` is ahead.",
       "name": "match_lanes"
     },
     {
-      "description": "One player's match in depth: result and why, net worth over time, souls by source, unspent souls, deaths\nwith killers, positions and the nearest objective, the build selected, purchases, ability upgrades and\npermanent buffs.",
+      "description": "One player's match in depth: result and why, net worth over time, souls by source, unspent\nsouls, deaths with killers, positions and the nearest objective, the build selected, purchases,\nability upgrades and permanent buffs. `hero_build_id: null` usually means the API hasn't\nanalysed the match's replay, not that the player had no build: ask. Read assists against\n`kill_participation`: few assists in a team with few kills is not staying out of fights.\n`awards` holds only the stats the game picked for this player; a missing one is not zero.",
       "name": "match_player"
     },
     {
-      "description": "A match's mode, length, winner, objectives destroyed and Midboss kills, and every player's hero, lane,\nK/D/A, souls, damage and own result.",
+      "description": "A match's mode, length, winner, objectives destroyed and Midboss kills, and every player's hero,\nlane, K/D/A, souls, damage and own result. A team that claimed the Midboss's Rejuvenator revives\nonce where it died about 3 s later, for 240 s, so it can lose a fight without deaths;\n`claimed_by: null` means the match doesn't say.",
       "name": "match_summary"
     },
     {
@@ -133,7 +133,7 @@
       "name": "patches"
     },
     {
-      "description": "The average player's course of a match: net worth, K/D/A, last hits, damage and souls by\nsource at each stats snapshot (every 3 minutes up to 15:00, then every 5).",
+      "description": "The average player's course of a match: net worth, K/D/A, last hits, damage and souls by source\nat each stats snapshot (every 3 minutes up to 15:00, then every 5). Values are totals up to each\nsnapshot; times fewer than 5% of the matches reach are left out.",
       "name": "performance_curve"
     },
     {
@@ -153,7 +153,7 @@
       "name": "player_mates"
     },
     {
-      "description": "A player's rank, win rate over counted matches, most played heroes and recent matches.",
+      "description": "A player's rank, win rate over counted matches, most played heroes and recent matches. `rank:\nnull` means the API knows no ranked match of the player: unknown, not unranked.",
       "name": "player_overview"
     },
     {
@@ -161,7 +161,7 @@
       "name": "player_search"
     },
     {
-      "description": "Percentiles of per-match player stats (souls per minute, K/D/A, damage, accuracy...), to\nplace one match's numbers among all players' matches.",
+      "description": "Percentiles of per-match player stats (souls per minute, K/D/A, damage, accuracy...), to place\none match's numbers among all players' matches. They rank single matches, not players: a\nplayer's average spreads much narrower.",
       "name": "stat_percentiles"
     },
     {

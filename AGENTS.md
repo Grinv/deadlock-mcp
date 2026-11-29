@@ -75,6 +75,10 @@ Data flows down this list: a module uses only the ones above it.
   match and its Steam names or a lane curve and its win rate, the tool calls them; separate
   questions are combined through `INSTRUCTIONS` and `REVIEW_STEPS` (`src/server/mod.rs`), not
   inside a tool.
+- A rule the model needs to read an answer right (what `null` means, units, direction, sample
+  caveats) goes into the tool's description or into the data's own names and values. Clients give
+  the model a tool's name, description and input schema only, not its output schema, so output
+  field docs reach schema readers and people, not the model.
 - Every fact has one source. Wire types come from the contracts, names from the game data (lanes
   from `generic-data`, since Valve's lane enum still names the four-lane map), and a tool's schema
   from its argument type. Generate or read a list that exists upstream instead of copying it.

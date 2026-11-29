@@ -64,8 +64,10 @@ pub struct MatchDistanceArgs {
 
 #[tool_router(router = match_tools, vis = "pub(super)")]
 impl DeadlockServer {
-    /// A match's mode, length, winner, objectives destroyed and Midboss kills, and every player's hero, lane,
-    /// K/D/A, souls, damage and own result.
+    /// A match's mode, length, winner, objectives destroyed and Midboss kills, and every player's hero,
+    /// lane, K/D/A, souls, damage and own result. A team that claimed the Midboss's Rejuvenator revives
+    /// once where it died about 3 s later, for 240 s, so it can lose a fight without deaths;
+    /// `claimed_by: null` means the match doesn't say.
     #[tool(
         title = "Match summary",
         input_schema = input_schema::<MatchArgs>(),
@@ -79,9 +81,12 @@ impl DeadlockServer {
         run(move || matches::summary(args.match_id)).await
     }
 
-    /// One player's match in depth: result and why, net worth over time, souls by source, unspent souls, deaths
-    /// with killers, positions and the nearest objective, the build selected, purchases, ability upgrades and
-    /// permanent buffs.
+    /// One player's match in depth: result and why, net worth over time, souls by source, unspent
+    /// souls, deaths with killers, positions and the nearest objective, the build selected, purchases,
+    /// ability upgrades and permanent buffs. `hero_build_id: null` usually means the API hasn't
+    /// analysed the match's replay, not that the player had no build: ask. Read assists against
+    /// `kill_participation`: few assists in a team with few kills is not staying out of fights.
+    /// `awards` holds only the stats the game picked for this player; a missing one is not zero.
     #[tool(
         title = "Player in a match",
         input_schema = input_schema::<MatchPlayerArgs>(),
@@ -95,7 +100,9 @@ impl DeadlockServer {
         run(move || matches::player(args.match_id, args.account_id)).await
     }
 
-    /// The three lanes of a match: who laned against whom and the soul lead every 3 minutes up to 15:00.
+    /// The three lanes of a match: who laned against whom and the soul lead every 3 minutes up to
+    /// 15:00. `soul_lead` is the first team's duo minus the second's: positive means the first team in
+    /// `teams` is ahead.
     #[tool(
         title = "Match lanes",
         input_schema = input_schema::<MatchArgs>(),
@@ -111,7 +118,9 @@ impl DeadlockServer {
 
     /// Who damaged a player and whom they damaged, with what, and who finished them: per hero and for
     /// the non-heroes together, damage both ways by ability, weapon and item, killing damage and
-    /// seconds of crowd control received.
+    /// seconds of crowd control received. `killing_damage` is their damage in the ~40 s before each
+    /// time the player's health reached 0, Rejuvenator revives included. `damage_received` counts
+    /// heroes only; `non_heroes` holds troopers, objectives, the Midboss and summons in one.
     #[tool(
         title = "Damage in a match",
         input_schema = input_schema::<MatchDamageArgs>(),
@@ -126,7 +135,8 @@ impl DeadlockServer {
     }
 
     /// How close a player stood to each other player: seconds within 10 to 60 m of each hero while both
-    /// were alive, over a window of the match.
+    /// were alive, over a window of the match. The counts are cumulative (`within_20m_s` includes
+    /// `within_10m_s`) and out of `both_alive_s`; times can be a few seconds off.
     #[tool(
         title = "Distances in a match",
         input_schema = input_schema::<MatchDistanceArgs>(),

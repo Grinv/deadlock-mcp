@@ -315,8 +315,10 @@ fn filters(min_rank: Option<String>, max_rank: Option<String>, days: u32) -> Met
 
 #[tool_router(router = meta_tools, vis = "pub(super)")]
 impl DeadlockServer {
-    /// Popular in-game builds of a hero, or one build by its id: name, author, the build id to
-    /// import in game, favorites, items, and matches and win rate with the build selected.
+    /// Popular in-game builds of a hero, or one build by its id: name, author, the build id to import
+    /// in game, favorites, items, and matches and win rate with the build selected. `matches` and
+    /// `win_rate` are null when fewer than 20 matches of the last 30 days had the build selected; they
+    /// come from replay analysis, which covers part of the matches.
     #[tool(
         title = "Hero builds",
         input_schema = input_schema::<BuildsArgs>(),
@@ -364,8 +366,9 @@ impl DeadlockServer {
         .await
     }
 
-    /// Which shop items win on a hero, optionally against given enemy heroes. The win rates are
-    /// raw and favour items bought by players already ahead; `item_timings` adjusts for that.
+    /// Which shop items win on a hero, optionally against given enemy heroes. The win rates are raw and
+    /// favour items bought by players already ahead; `item_timings` adjusts for that. Items bought late
+    /// also win more often, since long matches were often already won: compare items of one tier.
     #[tool(
         title = "Items on a hero",
         input_schema = input_schema::<HeroItemsArgs>(),
@@ -380,8 +383,10 @@ impl DeadlockServer {
         run(move || meta::hero_items(&a.hero, &a.enemy_heroes, &f, a.min_matches, a.limit)).await
     }
 
-    /// Which shop items win on a hero in each phase of a match (0-9, 9-20, 20-30, 30+ minutes),
-    /// by win rate adjusted for the buyer's net worth at purchase, next to the raw one.
+    /// Which shop items win on a hero in each phase of a match (0-9, 9-20, 20-30, 30+ minutes), by win
+    /// rate adjusted for the buyer's net worth at purchase, next to the raw one. Read
+    /// `adjusted_win_rate` against the phase's own `win_rate`; late phases hold only the matches that
+    /// lasted.
     #[tool(
         title = "Item timings on a hero",
         input_schema = input_schema::<ItemTimingsArgs>(),
@@ -396,7 +401,8 @@ impl DeadlockServer {
         run(move || meta::item_timings(&a.hero, &f, a.min_matches, a.limit)).await
     }
 
-    /// The enemy heroes a hero wins most and least against.
+    /// The enemy heroes a hero wins most and least against. `win_rate` is the asked-about hero's;
+    /// `hardest_place` 1 is the enemy it loses to most.
     #[tool(
         title = "Hero counters",
         input_schema = input_schema::<HeroPairArgs>(),
@@ -414,7 +420,8 @@ impl DeadlockServer {
         .await
     }
 
-    /// The teammates a hero wins most and least with.
+    /// The teammates a hero wins most and least with. `win_rate` is the asked-about hero's;
+    /// `best_place` 1 is the teammate it wins most with.
     #[tool(
         title = "Hero synergies",
         input_schema = input_schema::<HeroPairArgs>(),
@@ -432,8 +439,11 @@ impl DeadlockServer {
         .await
     }
 
-    /// A lane duo against an enemy duo (or any duo): soul lead with its spread and damage lead at
-    /// each stats snapshot, and the win rate. Upstream marks the data as subject to change.
+    /// A lane duo against an enemy duo (or any duo): soul lead with its spread and damage lead at each
+    /// stats snapshot, and the win rate. Upstream marks the data as subject to change.
+    /// `soul_lead_spread` is the spread between single lanes (about two thirds lie within it), not the
+    /// error of the mean; `win_rate` is for the whole match. Snapshots fewer than `min_matches` lanes
+    /// lasted to are left out.
     #[tool(
         title = "Lane matchups",
         input_schema = input_schema::<LaneMatchupsArgs>(),
@@ -463,8 +473,9 @@ impl DeadlockServer {
         run(move || meta::ability_order(&a.hero, &f, a.min_matches, a.limit)).await
     }
 
-    /// The average player's course of a match: net worth, K/D/A, last hits, damage and souls by
-    /// source at each stats snapshot (every 3 minutes up to 15:00, then every 5).
+    /// The average player's course of a match: net worth, K/D/A, last hits, damage and souls by source
+    /// at each stats snapshot (every 3 minutes up to 15:00, then every 5). Values are totals up to each
+    /// snapshot; times fewer than 5% of the matches reach are left out.
     #[tool(
         title = "Performance curve",
         input_schema = input_schema::<PerformanceCurveArgs>(),
@@ -479,8 +490,9 @@ impl DeadlockServer {
         run(move || meta::performance_curve(a.hero.as_deref(), &f)).await
     }
 
-    /// Percentiles of per-match player stats (souls per minute, K/D/A, damage, accuracy...), to
-    /// place one match's numbers among all players' matches.
+    /// Percentiles of per-match player stats (souls per minute, K/D/A, damage, accuracy...), to place
+    /// one match's numbers among all players' matches. They rank single matches, not players: a
+    /// player's average spreads much narrower.
     #[tool(
         title = "Stat percentiles",
         input_schema = input_schema::<StatPercentilesArgs>(),

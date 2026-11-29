@@ -74,9 +74,7 @@ pub fn map(version: u32) -> Result<(api::MapData, Source)> {
 pub struct MatchMetadata {
     pub match_info: Option<valve::c_msg_match_meta_data_contents::MatchInfo>,
     /// Account id to the build the player had selected when the game started; empty without demo
-    /// analysis. Optional throughout, so a change in a field only demo analysis fills can't fail
-    /// every match tool.
-    #[serde(default)]
+    /// analysis. A null map or entry reads as no build.
     pub hero_build_ids: Option<HashMap<u32, Option<i64>>>,
 }
 
