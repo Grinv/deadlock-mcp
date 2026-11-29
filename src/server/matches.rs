@@ -67,7 +67,7 @@ pub struct MatchDistanceArgs {
 impl DeadlockServer {
     /// A match's mode, length, winner, objectives destroyed and Midboss kills, and every player's hero,
     /// lane, K/D/A, souls, damage and own result. A team that claims the Midboss's Rejuvenator holds
-    /// one revive per crystal it claimed (at most 3) for `rejuvenator_s` seconds: a player of it who
+    /// one revive per crystal it claimed for `rejuvenator_s` seconds: a player of it who
     /// dies comes back where they died a few seconds later, each at most once, so the team can lose a
     /// fight without deaths. `killed_by` or `claimed_by` null means the match doesn't say.
     #[tool(

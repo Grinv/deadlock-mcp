@@ -165,7 +165,7 @@ pub struct Summary {
     /// The objectives destroyed, in order.
     pub objectives: Vec<DestroyedObjective>,
     /// The Midboss kills, in order. The team that claims one holds the Rejuvenator: one revive per
-    /// crystal claimed (at most 3) for `rejuvenator_s`; each of its players who dies comes back where
+    /// crystal claimed for `rejuvenator_s`; each of its players who dies comes back where
     /// they died a few seconds later, at most once. A kill on a player with it is no kill, so that
     /// team can lose a fight without deaths (deadlock.wiki/Rejuvenator).
     pub midboss: Vec<MidbossKill>,

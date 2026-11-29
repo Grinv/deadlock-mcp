@@ -125,7 +125,7 @@
       "name": "match_player"
     },
     {
-      "description": "A match's mode, length, winner, objectives destroyed and Midboss kills, and every player's hero,\nlane, K/D/A, souls, damage and own result. A team that claims the Midboss's Rejuvenator holds\none revive per crystal it claimed (at most 3) for `rejuvenator_s` seconds: a player of it who\ndies comes back where they died a few seconds later, each at most once, so the team can lose a\nfight without deaths. `killed_by` or `claimed_by` null means the match doesn't say.",
+      "description": "A match's mode, length, winner, objectives destroyed and Midboss kills, and every player's hero,\nlane, K/D/A, souls, damage and own result. A team that claims the Midboss's Rejuvenator holds\none revive per crystal it claimed for `rejuvenator_s` seconds: a player of it who\ndies comes back where they died a few seconds later, each at most once, so the team can lose a\nfight without deaths. `killed_by` or `claimed_by` null means the match doesn't say.",
       "name": "match_summary"
     },
     {
