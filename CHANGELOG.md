@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- A 504 from the API's query timeout says when the same query may run again, from its
+  `Retry-After`.
+
 - Tool descriptions say how to read their answers: what `null` means, units, signs and sample
   caveats. Clients give the model a tool's description and input schema, not its output schema.
 

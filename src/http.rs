@@ -289,17 +289,28 @@ fn failure(url: &str, status: u16, retry_after: Option<u64>, body: &[u8]) -> Att
         },
         // The gateway gave up on a slow query, and it answers the same query with the same 504
         // for minutes, so a retry doesn't help; a lighter query does.
-        504 => Attempt::Failed {
-            problem: problem(
+        // The API answers a query that ran into its timeout with the same 504 for a cooldown, and
+        // `Retry-After` says how long; a retry doesn't help, a lighter query does.
+        504 => {
+            let again = retry_after.map_or_else(
+                || "for a few minutes".to_owned(),
+                |s| format!("until it may run again in {s} s"),
+            );
+            let mut p = problem(
                 Kind::Upstream,
                 format!(
-                    "{detail}. The query took longer than the gateway allows, and the same query \
-                     fails again for a few minutes; for a meta tool, narrow it (a rank range, \
-                     fewer days)"
+                    "{detail}. The query took longer than the API allows, and the same query fails \
+                     {again}; for a meta tool, narrow it (a rank range, fewer days)"
                 ),
-            ),
-            retry_in: None,
-        },
+            );
+            if let Some(s) = retry_after {
+                p = p.with("retry_after_s", s);
+            }
+            Attempt::Failed {
+                problem: p,
+                retry_in: None,
+            }
+        }
         500..=599 => Attempt::Failed {
             problem: problem(Kind::Upstream, detail),
             retry_in: Some(Duration::from_secs(1)),
@@ -571,6 +582,12 @@ mod tests {
         assert_eq!(
             (kind, message.contains("narrow it"), retry),
             (Kind::Upstream, true, None)
+        );
+        // The API's cooldown says how long, as its own test sends it: Retry-After 300.
+        let (_, message, _, _, after, retry) = failed(failure(url, 504, Some(300), body));
+        assert_eq!(
+            (message.contains("run again in 300 s"), after, retry),
+            (true, Some(300.into()), None)
         );
         let (kind, _, _, _, _, retry) = failed(failure(url, 400, None, body));
         assert_eq!((kind, retry), (Kind::Upstream, None));
