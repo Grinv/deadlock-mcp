@@ -134,7 +134,8 @@ impl DeadlockServer {
     }
 
     /// A player's rank, win rate over counted matches, most played heroes and recent matches. `rank:
-    /// null` means the API knows no ranked match of the player: unknown, not unranked.
+    /// null` means none of the player's recent ranked matches the API holds carries a rank (none
+    /// sent, or still in placement games): unknown, not unranked.
     #[tool(
         title = "Player overview",
         input_schema = input_schema::<PlayerOverviewArgs>(),

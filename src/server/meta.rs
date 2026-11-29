@@ -368,7 +368,7 @@ impl DeadlockServer {
 
     /// Which shop items win on a hero, optionally against given enemy heroes. The win rates are raw and
     /// favour items bought by players already ahead; `item_timings` adjusts for that. Items bought late
-    /// also win more often, since long matches were often already won: compare items of one tier.
+    /// also win more often, since only players whose match lasted buy them: compare items of one tier.
     #[tool(
         title = "Items on a hero",
         input_schema = input_schema::<HeroItemsArgs>(),
@@ -443,7 +443,7 @@ impl DeadlockServer {
     /// stats snapshot, and the win rate. Upstream marks the data as subject to change.
     /// `soul_lead_spread` is the spread between single lanes (about two thirds lie within it), not the
     /// error of the mean; `win_rate` is for the whole match. Snapshots fewer than `min_matches` lanes
-    /// lasted to are left out.
+    /// lasted to are left out; `matches: 0` with no points means too few lanes, not no data.
     #[tool(
         title = "Lane matchups",
         input_schema = input_schema::<LaneMatchupsArgs>(),
@@ -522,6 +522,7 @@ impl DeadlockServer {
     }
 
     /// The top players of a region's ranked leaderboard, optionally for one hero.
+    /// `possible_account_ids` are matched by name, so not always the player.
     #[tool(
         title = "Leaderboard",
         input_schema = input_schema::<LeaderboardArgs>(),

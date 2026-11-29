@@ -27,7 +27,7 @@ All notable changes to this project are documented here. The format is based on
   30+ minutes), with the win rate adjusted for the buyer's net worth at purchase next to the raw
   one, and each phase's win rate and matches.
 - `match_summary` lists the objectives destroyed and the Midboss kills (who killed it, who claimed
-  the Rejuvenator, and when), and says whether the game matched the lobby in its new player or low
+  the Rejuvenator, when, and how long it lasts by the game data), and says whether the game matched the lobby in its new player or low
   priority pool.
 - `match_player` gives the player's ability upgrades in order, their kill participation, and the
   build they had selected when the match started, when the API has analysed the match's replay.

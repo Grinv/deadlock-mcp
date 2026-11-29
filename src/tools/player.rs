@@ -137,7 +137,7 @@ pub struct Overview {
     pub steam_name: Option<String>,
     /// The rank badge at the end of the player's latest ranked match the Deadlock API holds, e.g.
     /// "Seeker III"; the meta tools' `min_rank` and `max_rank` take it as it is. `None` when the API
-    /// reports no rank (badge 0, e.g. no recent ranked match): unknown, which is not the same as
+    /// reports no rank (badge 0: no recent ranked match it holds, or placement games): unknown, which is not the same as
     /// unranked, since the API only has the matches someone sent it.
     pub rank: Option<String>,
     /// Every match of the player's Steam match history.

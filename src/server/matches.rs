@@ -38,7 +38,8 @@ pub struct MatchDamageArgs {
     #[garde(range(min = 1))]
     pub account_id: u32,
     /// Count only up to this minute of game time (15 = the laning phase); the match end when left
-    /// out.
+    /// out. The game samples damage every 3 minutes, so it is rounded down to a sample (14 gives
+    /// 12:00); the answer's `until` says which.
     #[garde(inner(range(min = 1)))]
     pub until_minute: Option<u32>,
 }
@@ -65,9 +66,10 @@ pub struct MatchDistanceArgs {
 #[tool_router(router = match_tools, vis = "pub(super)")]
 impl DeadlockServer {
     /// A match's mode, length, winner, objectives destroyed and Midboss kills, and every player's hero,
-    /// lane, K/D/A, souls, damage and own result. A team that claimed the Midboss's Rejuvenator revives
-    /// once where it died about 3 s later, for 240 s, so it can lose a fight without deaths;
-    /// `claimed_by: null` means the match doesn't say.
+    /// lane, K/D/A, souls, damage and own result. A team that claims the Midboss's Rejuvenator holds
+    /// one revive per crystal it claimed (at most 3) for `rejuvenator_s` seconds: a player of it who
+    /// dies comes back where they died a few seconds later, each at most once, so the team can lose a
+    /// fight without deaths. `killed_by` or `claimed_by` null means the match doesn't say.
     #[tool(
         title = "Match summary",
         input_schema = input_schema::<MatchArgs>(),
@@ -83,7 +85,8 @@ impl DeadlockServer {
 
     /// One player's match in depth: result and why, net worth over time, souls by source, unspent
     /// souls, deaths with killers, positions and the nearest objective, the build selected, purchases,
-    /// ability upgrades and permanent buffs. `hero_build_id: null` usually means the API hasn't
+    /// ability upgrades and permanent buffs. `unspent.rank_in_match` counts leavers, whose souls pile
+    /// up while away (`leavers_above`). `hero_build_id: null` usually means the API hasn't
     /// analysed the match's replay, not that the player had no build: ask. Read assists against
     /// `kill_participation`: few assists in a team with few kills is not staying out of fights.
     /// `awards` holds only the stats the game picked for this player; a missing one is not zero.
@@ -120,7 +123,7 @@ impl DeadlockServer {
     /// the non-heroes together, damage both ways by ability, weapon and item, killing damage and
     /// seconds of crowd control received. `killing_damage` is their damage in the ~40 s before each
     /// time the player's health reached 0, Rejuvenator revives included. `damage_received` counts
-    /// heroes only; `non_heroes` holds troopers, objectives, the Midboss and summons in one.
+    /// heroes only; `non_heroes` holds troopers, neutrals, objectives, the Midboss and summons in one.
     #[tool(
         title = "Damage in a match",
         input_schema = input_schema::<MatchDamageArgs>(),

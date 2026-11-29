@@ -145,6 +145,8 @@ pub struct MidbossKill {
     /// it, `None` when the match doesn't say.
     pub claimed_by: Option<&'static str>,
     pub at: String,
+    /// How long the Rejuvenator lasts, from the current game data.
+    pub rejuvenator_s: f64,
 }
 
 #[derive(Serialize, JsonSchema)]
@@ -162,10 +164,10 @@ pub struct Summary {
     pub winner: &'static str,
     /// The objectives destroyed, in order.
     pub objectives: Vec<DestroyedObjective>,
-    /// The Midboss kills, in order. The team that claims one gets the Rejuvenator for 240 s: each
-    /// of its players who takes a fatal hit revives at that spot about 3 s later, once. A kill on
-    /// a player with it is no kill, so that team can lose a fight without deaths
-    /// (deadlock.wiki/Rejuvenator).
+    /// The Midboss kills, in order. The team that claims one holds the Rejuvenator: one revive per
+    /// crystal claimed (at most 3) for `rejuvenator_s`; each of its players who dies comes back where
+    /// they died a few seconds later, at most once. A kill on a player with it is no kill, so that
+    /// team can lose a fight without deaths (deadlock.wiki/Rejuvenator).
     pub midboss: Vec<MidbossKill>,
     pub teams: Vec<SummaryTeam>,
     pub sources: Vec<Source>,
@@ -234,6 +236,7 @@ fn summary_from(
                 killed_by: m.team_killed.map(|_| team_name(m.team_killed())),
                 claimed_by: m.team_claimed.map(|_| team_name(m.team_claimed())),
                 at: happened_at(m.destroyed_time_s())?,
+                rejuvenator_s: cat.rejuvenator_s,
             })
         })
         .collect();
@@ -1019,8 +1022,10 @@ mod tests {
         assert_eq!(
             serde_json::to_value(&s.midboss).unwrap(),
             json!([
-                {"killed_by": "The Archmother", "claimed_by": "The Hidden King", "at": "25:00"},
-                {"killed_by": "The Hidden King", "claimed_by": "The Hidden King", "at": "32:31"},
+                {"killed_by": "The Archmother", "claimed_by": "The Hidden King", "at": "25:00",
+                 "rejuvenator_s": 180.0},
+                {"killed_by": "The Hidden King", "claimed_by": "The Hidden King", "at": "32:31",
+                 "rejuvenator_s": 180.0},
             ])
         );
         // Without `team_claimed` the claimer is unknown, not the first team.

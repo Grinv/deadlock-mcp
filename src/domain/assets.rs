@@ -45,6 +45,8 @@ pub struct Catalog {
     ranks: HashMap<i64, String>,
     /// By `assigned_lane`, the index into `lane_info`.
     lanes: Vec<(u32, Lane)>,
+    /// How long a claimed Rejuvenator lasts (`rejuv_params` in the game's generic data).
+    pub rejuvenator_s: f64,
     landmarks: Vec<map::Landmark>,
     /// End-of-match awards by id.
     accolades: HashMap<u32, api::Accolade>,
@@ -399,6 +401,7 @@ fn load(version: u32) -> Result<Catalog> {
         items,
         ranks,
         lanes,
+        rejuvenator_s: data.rejuv_params.rejuvinator_buff_duration,
         landmarks,
         accolades,
         retry_at: sources
@@ -435,6 +438,7 @@ mod tests {
                 items: HashMap::new(),
                 ranks: HashMap::new(),
                 lanes: Vec::new(),
+                rejuvenator_s: 180.0,
                 landmarks: Vec::new(),
                 accolades: HashMap::new(),
                 sources: Vec::new(),
