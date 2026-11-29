@@ -26,8 +26,8 @@ Each tool answers one question; the assistant combines them.
 | Meta | `hero_stats` (also for players new to a hero), `hero_items`, `item_timings` (items by match phase, win rate adjusted for the buyer's net worth), `hero_counters`, `hero_synergies`, `lane_matchups` (a lane duo against another: soul lead at each snapshot with its spread, win rate), `ability_order`, `performance_curve` (the average net worth, K/D/A and souls by source over a match), `stat_percentiles` (where a match's stats rank), `builds` (with their win rates; one build with its items), `leaderboard`, `patches` |
 | Game | `game_lookup` (heroes, abilities and items with their tooltips), `wiki_search`, `wiki_page` |
 
-Meta tools take a rank range by name (`min_rank`, `max_rank`, e.g. "Ascendant" or "Eternus III")
-and a period (`days`, the last 30 by default). Every win rate comes with the number of matches
+Meta tools other than `builds`, `leaderboard` and `patches` take a rank range by name (`min_rank`,
+`max_rank`, e.g. "Ascendant" or "Eternus III") and a period (`days`, the last 30 by default). Every win rate comes with the number of matches
 behind it, and small samples are left out.
 
 A player's `result` is their own. When the game voids a match for a player, usually because a
@@ -71,7 +71,7 @@ directly, with the data already read for the assistant:
   steps in the `review_match` prompt. With SQL the assistant first has to learn the schema and its pitfalls, such
   as voided matches and the rows that appear twice.
 - Answers hold what the question needs, in plain text and with no image links. `game_lookup` for
-  Haze is 1,620 characters and names the abilities. The Deadlock API server's details of Haze also
+  Haze is about 1,600 characters and names the abilities. The Deadlock API server's details of Haze also
   carry 17 image links, a 3D model and a 36-row level table, and list the abilities by class name
   (`ability_sleep_dagger`).
 - Mechanics and lore come from the Deadlock Wiki, and item and ability tooltips keep their values.
@@ -164,8 +164,10 @@ prompt. Nothing needs a key or a login.
 - The catalog of heroes, items, ranks and lanes follows the newest game version the Deadlock API
   has processed, so after a patch the names update once the API catches up.
 - The server sends at most 10 requests per second to each site. It retries once after a network
-  error, a `5xx` or a `Retry-After` of up to 10 seconds; a longer `Retry-After` comes back as a
-  `rate-limited` error with the wait time.
+  error, a `5xx` other than `504`, or a `Retry-After` of up to 10 seconds; a longer `Retry-After`
+  comes back as a `rate-limited` error with the wait time. A `504` is not retried: the Deadlock API
+  answers a query that ran into its timeout with the same `504` for a while, so the error says to
+  narrow the query and, when the API tells, when it may run again.
 - A failing tool returns an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem; the types
   are described in [docs/errors.md](docs/errors.md).
 
