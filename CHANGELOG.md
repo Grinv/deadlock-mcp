@@ -6,59 +6,55 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-### Changed
-
-- A 504 from the API's query timeout says when the same query may run again, from its
-  `Retry-After`.
-
-- Tool descriptions say how to read their answers: what `null` means, units, signs and sample
-  caveats. Clients give the model a tool's description and input schema, not its output schema.
-
-## [0.2.0] - 2026-11-28
+## [0.2.0] - 2026-11-30
 
 ### Added
 
-- `match_damage`: who damaged a player and whom they damaged, by ability, weapon and item, who
-  finished them (killing damage) and the seconds of crowd control they took, up to a minute or the
-  match end. The non-heroes (troopers, objectives, the Midboss, summons) are reported apart.
+- `match_damage`: who damaged a player and whom they damaged, by ability, weapon and item, whose
+  damage brought them to 0 health (killing damage) and the seconds of crowd control they took, up
+  to a chosen minute or the match end. The non-heroes (troopers, neutrals, objectives, the Midboss, summons) are reported
+  apart.
 - `match_distance`: how many seconds a player stood within 10, 20, 30, 45 and 60 m of each other
   hero in a window of the match.
 - `lane_matchups`: how a lane duo does against an enemy duo or against any duo: the average soul
-  lead with its spread and the damage lead at each stats snapshot that enough matchups lasted to,
+  lead with its spread and the damage lead at each stats snapshot that enough matchups reached,
   and the win rate. The API marks the data behind it as subject to change.
 - `item_timings`: which shop items win on a hero in each phase of a match (0-9, 9-20, 20-30 and
   30+ minutes), with the win rate adjusted for the buyer's net worth at purchase next to the raw
   one, and each phase's win rate and matches.
 - `match_summary` lists the objectives destroyed and the Midboss kills (who killed it, who claimed
-  the Rejuvenator, when, and how long it lasts by the game data), and says whether the game matched the lobby in its new player or low
-  priority pool.
-- `match_player` gives the player's ability upgrades in order, their kill participation, and the
-  build they had selected when the match started, when the API has analysed the match's replay.
+  the Rejuvenator, when, and how long it lasts, from the game data), and says whether the match was
+  played in the new player or low priority pool.
+- `match_player` gives the player's ability upgrades in order and their kill participation, and,
+  when the API has analysed the match's replay, the build they had selected when it started.
 - `builds` gives each build's matches and win rate over the last 30 days; with `build_id` it gives
   one build and its items in the author's groups.
 - `hero_counters` and `hero_synergies` take `heroes`: each named hero's win rate, matches and place
-  among all pairs with its direction (`hardest_place`, `best_place`), next to the hero's average.
+  among all of them (`hardest_place` 1 is the hardest enemy, `best_place` 1 the best teammate), next
+  to the hero's average.
 - `hero_stats` takes `min_hero_matches` and `max_hero_matches` to count only players with that many
   matches on the hero, e.g. up to 5 for players new to it.
 
 ### Changed
 
+- Tool descriptions say how to read their answers: what `null` means, units, signs and sample
+  caveats.
 - `hero_items` now warns that its win rates are raw and favour items bought by players already
   ahead; `item_timings` adjusts for that.
 - The `review_match` prompt starts from the whole match, compares the lane with both opponents, the
   partner and the usual result of that matchup, and checks each conclusion against a second figure.
 - The built-in server instructions are shorter.
-- The repository's copy of the Deadlock API's OpenAPI document now carries the API's MIT license.
 
 ### Fixed
 
 - Seven heroes were missing an ability, among them Solomon's Develop Queen and Graves' Borrowed
   Decree. All their abilities are listed now.
-- `player_overview` gives `rank: null` when the Deadlock API knows no ranked match of the player.
-  It said "Obscurus" (unranked) before, though the rank is only unknown.
+- `player_overview` gives `rank: null` when none of the player's recent ranked matches in the
+  Deadlock API has a rank. It said "Obscurus" (unranked) before, though the rank is only unknown.
 - An error page from the gateway in front of the API comes back as its title, e.g. "504: Gateway
-  time-out", instead of its HTML. A 504 is no longer retried: the API can answer the same query
-  with the same 504 for minutes, so the error says to narrow the query instead.
+  time-out", instead of its HTML. A 504 is no longer retried: the API answers the same query with
+  the same 504 for a cooldown, so the error says when the query may run again (from
+  `Retry-After`) and to narrow it.
 
 ## [0.1.0] - 2026-11-27
 
