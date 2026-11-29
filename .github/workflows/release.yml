@@ -217,7 +217,7 @@ jobs:
           VERSION="$(jq -r .version server.json)"
           for name in linux-x64 linux-arm64 darwin-x64 darwin-arm64 win32-x64; do
             pkg="@grinv/deadlock-mcp-$name"
-            tarball="tarballs/grinv-deadlock-mcp-$name-$VERSION.tgz"
+            tarball="./tarballs/grinv-deadlock-mcp-$name-$VERSION.tgz"
             if npm view "$pkg@$VERSION" version >/dev/null 2>&1; then
               echo "$pkg@$VERSION is already on npm"
             else
@@ -227,7 +227,7 @@ jobs:
           if npm view "deadlock-mcp@$VERSION" version >/dev/null 2>&1; then
             echo "deadlock-mcp@$VERSION is already on npm"
           else
-            npm publish "tarballs/deadlock-mcp-$VERSION.tgz" --provenance --access public
+            npm publish "./tarballs/deadlock-mcp-$VERSION.tgz" --provenance --access public
           fi
       # The registry checks the npm package's mcpName, and a fresh version can take minutes to be
       # served: wait up to 10 minutes.
