@@ -84,7 +84,7 @@ directly, with the data already read for the assistant:
 | A player's match | Ready answers: own result, souls by source, unspent souls, deaths with killers and places, awards, lanes | Possible with SQL, if the assistant knows the columns and pitfalls |
 | Meta and custom statistics | Common questions: hero and item win rates, counters, synergies, ability orders, stat percentiles | Any aggregate over all matches |
 | Freshness | The REST API's current answers | Snapshots refreshed hourly |
-| Limits | The REST API's rate limits | `execute_query`: 30 calls a minute, 400 a day, 1,024 rows and 50 KB per result |
+| Limits | The REST API's rate limits | `execute_query`: 30 calls a minute, 300 an hour, 400 a day; 1,024 rows and 50 KB per result, 45 s per query |
 | Game knowledge | Wiki pages and lore, tooltips with values, patch notes | Hero, item, patch and ranked-season lists, patch notes |
 | Runs | Locally, over stdio | Hosted, over HTTP |
 
